@@ -93,6 +93,103 @@ Create a summary table:
 - For each endpoint: record method, auth state, HTTP status, and first 200 chars of response.
 - Batch endpoints to avoid rate limiting — no more than 3 endpoints per minute.
 
+## Advanced techniques
+
+### Automated OpenAPI-to-curl sweep script
+
+```bash
+# Parse OpenAPI spec and generate test matrix
+SPEC_URL="https://TARGET/openapi.json"
+curl -sS "$SPEC_URL" | jq -r '.paths | to_entries[] | .key as $path |
+  .value | to_entries[] | "\(.key | ascii_upcase) \($path)"' | while read METHOD PATH; do
+  for AUTH in "none" "valid" "invalid"; do
+    case $AUTH in
+      none)    HEADER="" ;;
+      valid)   HEADER="-H 'Authorization: Bearer VALID_TOKEN'" ;;
+      invalid) HEADER="-H 'Authorization: Bearer expired_invalid_xxx'" ;;
+    esac
+    STATUS=$(eval curl -sS --proxy http://127.0.0.1:8788 \
+      --cacert /app/data/traffic/_ca/mitmproxy-ca-cert.pem \
+      -o /dev/null -w "%{http_code}" -X "$METHOD" $HEADER "https://TARGET$PATH")
+    echo "$METHOD $PATH [$AUTH] → $STATUS"
+    sleep 0.3
+  done
+done
+```
+
+### Hidden endpoint discovery beyond the spec
+
+```bash
+# Common paths not in the spec but often live
+for PATH in /actuator /actuator/env /actuator/health /actuator/mappings \
+  /api/debug /api/internal /api/admin /api/swagger-ui.html \
+  /api/graphql /graphql /api/v1/graphql \
+  /.env /config /api/config /api/status \
+  /metrics /prometheus /api/metrics \
+  /api-docs /swagger.json /openapi.yaml \
+  /trace /api/trace /debug/pprof; do
+  STATUS=$(curl -sS --proxy http://127.0.0.1:8788 --cacert /app/data/traffic/_ca/mitmproxy-ca-cert.pem \
+    -o /dev/null -w "%{http_code}" "https://TARGET$PATH")
+  [ "$STATUS" != "404" ] && echo "FOUND: $PATH → $STATUS"
+done
+```
+
+### CORS misconfiguration per-endpoint check
+
+```bash
+# Test each endpoint for overly permissive CORS
+curl -sS --proxy http://127.0.0.1:8788 --cacert /app/data/traffic/_ca/mitmproxy-ca-cert.pem \
+  -H "Origin: https://evil.com" \
+  -H "Authorization: Bearer VALID_TOKEN" \
+  -I "https://TARGET/api/endpoint" 2>/dev/null | grep -i "access-control"
+# access-control-allow-origin: https://evil.com → CORS misconfiguration
+# access-control-allow-credentials: true → credential theft possible
+```
+
+### Method override bypass
+
+```bash
+# Some frameworks support method override headers — bypass method restrictions
+curl -sS --proxy http://127.0.0.1:8788 --cacert /app/data/traffic/_ca/mitmproxy-ca-cert.pem \
+  -X POST -H "X-HTTP-Method-Override: DELETE" \
+  -H "Authorization: Bearer TOKEN" "https://TARGET/api/users/123"
+
+curl -sS --proxy http://127.0.0.1:8788 --cacert /app/data/traffic/_ca/mitmproxy-ca-cert.pem \
+  -X POST -H "X-Method-Override: PUT" \
+  -H "Content-Type: application/json" -d '{"role":"admin"}' \
+  -H "Authorization: Bearer TOKEN" "https://TARGET/api/users/123"
+```
+
+### Content-Type confusion testing
+
+```bash
+# Test if endpoint accepts unexpected content types (bypasses input validation)
+ENDPOINT="https://TARGET/api/users"
+# JSON (normal)
+curl -sS --proxy ... -X POST -H "Content-Type: application/json" \
+  -d '{"name":"test"}' "$ENDPOINT"
+# XML (might bypass JSON schema validation)
+curl -sS --proxy ... -X POST -H "Content-Type: application/xml" \
+  -d '<user><name>test</name><role>admin</role></user>' "$ENDPOINT"
+# Form-encoded (different parser path)
+curl -sS --proxy ... -X POST -H "Content-Type: application/x-www-form-urlencoded" \
+  -d 'name=test&role=admin' "$ENDPOINT"
+```
+
+### Coverage gap severity matrix
+
+| Gap type | Detection method | Severity |
+|---|---|---|
+| Admin endpoint without auth | No-auth probe returns 200 with data | Critical |
+| Write endpoint without auth | POST/PUT/DELETE without token succeeds | Critical |
+| Endpoint accepts expired token | Invalid-token probe returns 200 | High |
+| Admin endpoint with regular user | Regular token on /admin/ returns 200 | High |
+| Undocumented endpoint found | Hidden path scan returns non-404 | Medium–High |
+| Method override accepted | X-HTTP-Method-Override bypasses restrictions | Medium |
+| CORS allows arbitrary origin with credentials | Origin: evil.com reflected with credentials | Medium |
+| Endpoint missing rate limiting | 50+ rapid requests all succeed with 200 | Medium |
+| Verbose error messages | Stack trace or SQL error in 500 response | Low |
+
 ## What to report
 
 - **Critical**: Admin endpoints accessible without auth or with regular user tokens.

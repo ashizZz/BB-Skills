@@ -110,7 +110,93 @@ Flag any test skipped because it could access real-user data or alter device sta
 Record the request count and any check stopped for safety.
 Keep tokens and app data restricted to the assessment team.
 
+## Advanced techniques
+
+### APK decompilation for hardcoded secrets
+
+```bash
+# Decompile APK and search for secrets
+apktool d target.apk -o decompiled/
+# Search for API keys, tokens, secrets
+grep -rn "api_key\|apiKey\|secret\|password\|token\|Bearer\|Authorization" decompiled/ --include="*.smali" --include="*.xml"
+# Search for hardcoded URLs and endpoints
+grep -rn "https://\|http://" decompiled/ --include="*.smali" --include="*.xml" | sort -u
+# Check for debug/staging endpoints
+grep -rn "staging\|debug\|dev\.\|test\.\|internal" decompiled/ --include="*.smali" --include="*.xml"
+```
+
+### Certificate pinning bypass detection
+
+```bash
+# Check if app uses network_security_config.xml
+cat decompiled/res/xml/network_security_config.xml 2>/dev/null
+# Look for: <pin-set> blocks, trust-anchors with user certificates allowed
+# If <certificates src="user" /> is in production — pinning can be bypassed with user-installed CA
+
+# Frida-based pinning bypass (on rooted test device)
+frida -U -l ssl_pinning_bypass.js -f com.target.app --no-pause
+```
+
+### Mobile-specific API differences
+
+```bash
+# Mobile APIs often have weaker security than web — test same operation via both
+# Mobile endpoint (older, less validated)
+curl -sS --proxy http://127.0.0.1:8788 --cacert /app/data/traffic/_ca/mitmproxy-ca-cert.pem \
+  -H "Authorization: Bearer TOKEN" \
+  -H "X-App-Version: 3.0.0" -H "X-Platform: android" \
+  "https://TARGET/api/v1/user/profile"
+
+# Web endpoint (newer, more validated)
+curl -sS --proxy http://127.0.0.1:8788 --cacert /app/data/traffic/_ca/mitmproxy-ca-cert.pem \
+  -H "Authorization: Bearer TOKEN" \
+  "https://TARGET/api/v2/user/profile"
+
+# Compare: field count, auth requirements, rate limiting, input validation
+```
+
+### Deep link and intent hijacking
+
+```bash
+# Extract all deep link schemes from AndroidManifest.xml
+grep -A5 "intent-filter" decompiled/AndroidManifest.xml | grep -E "scheme|host|path"
+# Common vulnerable patterns:
+#   esewa://payment?amount=100&to=USER — amount/recipient tamperable
+#   app://callback?token=JWT — token interception via malicious app
+#   app://deeplink?url=https://evil.com — open redirect via deep link
+
+# Test if deep link bypasses auth
+curl -sS --proxy http://127.0.0.1:8788 --cacert /app/data/traffic/_ca/mitmproxy-ca-cert.pem \
+  "https://TARGET/api/deeplink-handler?action=transfer&amount=100&to=ATTACKER_ID"
+```
+
+### Token storage and leakage vectors
+
+| Storage location | Platform | Risk | Detection |
+|---|---|---|---|
+| SharedPreferences (plaintext) | Android | High — any app with root | `adb shell cat /data/data/com.app/shared_prefs/*.xml` |
+| NSUserDefaults | iOS | High — jailbreak accessible | `plutil -p /var/mobile/Containers/Data/Application/*/Library/Preferences/*.plist` |
+| SQLite database | Both | Medium — if not encrypted | `adb pull /data/data/com.app/databases/` |
+| Keystore/Keychain | Both | Low — hardware-backed | Verify with `keytool` / Keychain Access |
+| Clipboard | Both | Medium — other apps can read | Monitor pasteboard during sensitive operations |
+| Logcat/syslog | Both | High — debug builds leak | `adb logcat | grep -i "token\|key\|secret\|bearer"` |
+| WebView localStorage | Both | Medium — XSS in WebView | Inspect WebView with Chrome DevTools |
+
+### Severity assessment
+
+| Finding | Severity |
+|---|---|
+| Hardcoded API key/secret in APK | High–Critical |
+| Certificate pinning absent or bypassable | Medium |
+| Token stored in plaintext SharedPreferences | Medium–High |
+| Mobile API lacks auth that web API enforces | High |
+| Deep link allows unauthenticated state change | High |
+| Sensitive data in logcat/debug output | Medium |
+| WebView with JavaScript enabled loading untrusted content | Medium–High |
+| Exported activity bypasses authentication | High |
+
 ## References
 
-- OWASP Web Security Testing Guide: https://owasp.org/www-project-web-security-testing-guide/
+- OWASP Mobile Security Testing Guide (MSTG): https://mas.owasp.org/MASTG/
+- OWASP Mobile Application Security Verification Standard (MASVS): https://mas.owasp.org/MASVS/
 - PortSwigger Web Security Academy: https://portswigger.net/web-security

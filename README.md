@@ -1,6 +1,6 @@
 # BB-Skills — Bug Bounty & Security Testing Skill Library
 
-**167 structured security testing skills** for AI-assisted penetration testing and bug bounty hunting.
+**168 structured security testing skills** for AI-assisted penetration testing and bug bounty hunting.
 
 Each skill is a self-contained `SKILL.md` file with methodology, payloads, detection patterns, bypass techniques, severity classification, and real-world disclosed report citations.
 
@@ -8,8 +8,8 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 
 | Metric | Value |
 |---|---|
-| Total Skills | 167 |
-| Total Lines | 27,246 |
+| Total Skills | 168 |
+| Total Lines | 29,981 |
 | Vulnerability Classes | 110+ |
 | Methodology Sources Validated Against | 11 |
 
@@ -153,6 +153,7 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 |---|---|
 | `http-host-header-injection` | Host header attacks |
 | `http-request-smuggling` | HTTP request smuggling |
+| `path-confusion` | URL path confusion (parser differential, path normalization attacks) |
 | `reverse-proxy-misconfig` | Reverse proxy misconfiguration |
 | `dns-rebinding` | DNS rebinding attacks |
 | `tls-ssl-audit` | TLS/SSL configuration audit |
@@ -168,6 +169,7 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 |---|---|
 | `ai-llm-app-attack` | AI/LLM application attacks |
 | `llm-ai-security` | LLM security testing |
+| `agentic-ai-security` | Agentic AI security (goal hijacking, tool abuse, memory poisoning) |
 | `mcp-security` | Model Context Protocol security |
 | `web3-smart-contracts` | Web3/smart contract auditing |
 | `ci-cd-supply-chain` | CI/CD and supply chain attacks |

@@ -112,7 +112,108 @@ Flag any test skipped because it would require registering a third-party resourc
 - Note the exact lookup count and any check skipped for safety.
 - Keep raw evidence access restricted to the assessment team.
 
+## Advanced Techniques
+
+### Service fingerprint patterns
+
+Match the HTTP response body against these provider-specific signatures to confirm a dangling resource:
+
+| Provider | CNAME suffix | Fingerprint string | Takeover difficulty |
+|---|---|---|---|
+| GitHub Pages | `*.github.io` | "There isn't a GitHub Pages site here" | Easy — create repo with CNAME file |
+| Heroku | `*.herokuapp.com`, `*.herokudns.com` | "No such app" | Easy — create app with matching name |
+| AWS S3 | `*.s3.amazonaws.com`, `*.s3-website-*.amazonaws.com` | "NoSuchBucket" | Easy — create bucket with same name |
+| Shopify | `shops.myshopify.com` | "Sorry, this shop is currently unavailable" | Medium — requires Shopify account |
+| Fastly | CNAME to Fastly IP ranges | "Fastly error: unknown domain" | Medium — requires Fastly account |
+| Ghost | `*.ghost.io` | "The thing you were looking for is no longer here" | Easy |
+| Pantheon | `*.pantheonsite.io` | "404 error unknown site" | Medium |
+| Tumblr | `*.tumblr.com` | "There's nothing here" / "Whatever you were looking for doesn't currently exist" | Easy |
+| WordPress.com | `*.wordpress.com` | "Do you want to register" | Easy |
+| Zendesk | `*.zendesk.com` | "Help Center Closed" / "Oops, this help center no longer exists" | Medium |
+| Azure (TrafficManager) | `*.trafficmanager.net` | NXDOMAIN on CNAME target | Hard — requires Azure subscription |
+| Azure (cloudapp) | `*.cloudapp.net`, `*.azurewebsites.net` | "404 Web Site not found" | Medium |
+| Cargo | N/A (crates.io) | Unclaimed package name | Hard — package squatting risk |
+| Surge.sh | `*.surge.sh` | "project not found" | Easy |
+| Fly.io | `*.fly.dev` | Empty response or connection refused | Medium |
+| Netlify | `*.netlify.app` | "Not Found - Request ID:" | Easy |
+| Vercel | `*.vercel.app`, `cname.vercel-dns.com` | "The deployment could not be found" | Medium |
+| Readme.io | CNAME to Readme | "Project doesnt exist... yet!" | Easy |
+| Bitbucket | `*.bitbucket.io` | "Repository not found" | Easy |
+| Unbounce | `unbouncepages.com` | "The requested URL was not found" | Medium |
+| Smartling | `*.smartling.com` | "Domain is not configured" | Medium |
+
+### NS delegation takeover
+
+When an NS record delegates a subdomain to a nameserver the target no longer controls:
+
+```bash
+dig NS sub.target.com +short
+# Returns: ns1.deadprovider.com
+dig A ns1.deadprovider.com
+# Returns: NXDOMAIN or unregistered domain
+```
+
+If the NS target domain is unregistered, an attacker can register it and serve arbitrary DNS records for `sub.target.com`, gaining full control over all record types (A, MX, TXT, etc.).
+
+### MX record takeover
+
+When an MX record points to a service no longer provisioned:
+
+```bash
+dig MX sub.target.com +short
+# Returns: 10 mail.deadservice.com
+```
+
+If claimable, an attacker intercepts all email sent to `*@sub.target.com`, enabling:
+- Password reset interception for accounts using that email domain
+- Email-based authentication bypass
+- SPF/DKIM-signed phishing from the legitimate domain
+
+### Second-order subdomain takeover
+
+CDN CNAME chains where an intermediate hop is dangling:
+
+```
+app.target.com → cdn.target.com → d1234.cloudfront.net → [unclaimed]
+```
+
+The direct CNAME (`app.target.com`) points to another internal hostname that itself points to a dangling cloud resource. Requires tracing the full CNAME chain:
+
+```bash
+dig +trace app.target.com CNAME
+# Follow each hop until finding the dangling target
+```
+
+### Verification TXT record abuse
+
+Some services verify domain ownership via TXT records. If a `_verification.target.com` or `_domainkey.target.com` TXT record references an abandoned service, claiming that service may grant control over the domain's email authentication (DKIM) or service provisioning.
+
+### Wildcard DNS interaction
+
+```bash
+# Test if a wildcard catches the subdomain
+dig A random-nonexistent-1234.target.com +short
+# If it resolves, check if it matches the takeover candidate
+dig A takeover-candidate.target.com +short
+# Same IP = wildcard, not a true dangling CNAME
+```
+
+### Severity assessment
+
+| Finding | Severity | Condition |
+|---|---|---|
+| Dangling CNAME to claimable S3/GitHub/Heroku | High | Service can be claimed, subdomain serves attacker content |
+| NS delegation to unregistered domain | Critical | Full DNS control over subdomain |
+| MX record to claimable service | High | Email interception possible |
+| Subdomain used in OAuth redirect_uri | Critical | OAuth token theft via subdomain takeover |
+| Subdomain in CORS allowlist | High | Cross-origin data theft via takeover |
+| Subdomain with active cookies (parent domain) | High | Session hijacking via cookie scope |
+| Dangling CNAME but service not claimable | Medium | Proof of misconfiguration, no direct exploit |
+| Wildcard DNS with dangling record | Low | Wildcard masks the issue, no unique resolution |
+
 ## References
 
 - OWASP Web Security Testing Guide: https://owasp.org/www-project-web-security-testing-guide/
 - PortSwigger Web Security Academy: https://portswigger.net/web-security
+- EdOverflow/can-i-take-over-xyz: https://github.com/EdOverflow/can-i-take-over-xyz
+- HackTricks — Subdomain Takeover: https://book.hacktricks.wiki/en/pentesting-web/domain-subdomain-takeover.html
