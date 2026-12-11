@@ -1,6 +1,6 @@
 # BB-Skills — Bug Bounty & Security Testing Skill Library
 
-**165 structured security testing skills** for AI-assisted penetration testing and bug bounty hunting.
+**167 structured security testing skills** for AI-assisted penetration testing and bug bounty hunting.
 
 Each skill is a self-contained `SKILL.md` file with methodology, payloads, detection patterns, bypass techniques, severity classification, and real-world disclosed report citations.
 
@@ -8,10 +8,10 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 
 | Metric | Value |
 |---|---|
-| Total Skills | 165 |
-| Total Lines | 26,030 |
-| Vulnerability Classes | 105+ |
-| Methodology Sources Validated Against | 10 |
+| Total Skills | 167 |
+| Total Lines | 27,246 |
+| Vulnerability Classes | 110+ |
+| Methodology Sources Validated Against | 11 |
 
 ## Skill Categories
 
@@ -75,6 +75,7 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 |---|---|
 | `csrf` | Cross-Site Request Forgery |
 | `clickjacking` | UI redressing / clickjacking |
+| `double-clickjacking` | DoubleClickjacking (double-click timing UI redressing, bypasses X-Frame-Options/SameSite) |
 | `cors-misconfiguration` | CORS policy exploitation |
 | `csp-bypass` | Content Security Policy bypass |
 | `dom-clobbering` | DOM Clobbering attacks |
@@ -130,6 +131,7 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 | `web-cache-deception` | Web cache deception |
 | `web-cache-poisoning` | Web cache poisoning |
 | `zip-slip` | Zip Slip / archive extraction path traversal |
+| `pdf-generation-attacks` | PDF generation attacks (HTML-to-PDF SSRF, PDF.js XSS, reportlab RCE) |
 
 ### Recon & Discovery
 | Skill | Description |
@@ -234,7 +236,7 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 
 ## Validated Against
 
-These skills have been cross-referenced against 6 industry methodologies with 0 remaining gaps:
+These skills have been cross-referenced against 11 industry methodologies and research sources:
 
 1. **CBH Security** methodology
 2. **Beacon.host** bug bounty checklist
@@ -242,6 +244,11 @@ These skills have been cross-referenced against 6 industry methodologies with 0 
 4. **HexBrain AI** intelligence platform (64 payload categories)
 5. **Zseano's Methodology** (70-page PDF, 600+ submissions)
 6. **Jason Haddix Application Analysis** methodology
+7. **AmrSec** security methodology
+8. **HackTricks** knowledge base
+9. **PortSwigger Research** (Web Security Academy + Top 10 Web Hacking Techniques 2024/2025)
+10. **PayloadsAllTheThings** (swisskyrepo)
+11. **YesWeHack / Intigriti / Medium / Detectify Labs** blog research
 
 ## Usage
 
