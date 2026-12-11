@@ -1,6 +1,6 @@
 # BB-Skills — Bug Bounty & Security Testing Skill Library
 
-**164 structured security testing skills** for AI-assisted penetration testing and bug bounty hunting.
+**165 structured security testing skills** for AI-assisted penetration testing and bug bounty hunting.
 
 Each skill is a self-contained `SKILL.md` file with methodology, payloads, detection patterns, bypass techniques, severity classification, and real-world disclosed report citations.
 
@@ -8,10 +8,10 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 
 | Metric | Value |
 |---|---|
-| Total Skills | 164 |
-| Total Lines | 25,616 |
-| Vulnerability Classes | 100+ |
-| Methodology Sources Validated Against | 9 |
+| Total Skills | 165 |
+| Total Lines | 26,030 |
+| Vulnerability Classes | 105+ |
+| Methodology Sources Validated Against | 10 |
 
 ## Skill Categories
 
@@ -129,6 +129,7 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 | `reflected-file-download` | Reflected File Download |
 | `web-cache-deception` | Web cache deception |
 | `web-cache-poisoning` | Web cache poisoning |
+| `zip-slip` | Zip Slip / archive extraction path traversal |
 
 ### Recon & Discovery
 | Skill | Description |
@@ -168,8 +169,8 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 | `mcp-security` | Model Context Protocol security |
 | `web3-smart-contracts` | Web3/smart contract auditing |
 | `ci-cd-supply-chain` | CI/CD and supply chain attacks |
-| `dependency-confusion` | Dependency confusion attacks |
-| `regex-dos` | ReDoS (Regular Expression DoS) |
+| `dependency-confusion` | Dependency confusion / supply chain attacks (npm, PyPI, NuGet) |
+| `regex-dos` | ReDoS / regex injection (catastrophic backtracking, blind extraction) |
 | `denial-of-service-resilience` | DoS resilience testing |
 | `email-spoofing` | Email spoofing (SPF/DKIM/DMARC) |
 | `broken-link-hijacking` | Broken link hijacking |
@@ -177,7 +178,7 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 | `exceptional-conditions` | Edge case and exceptional condition testing |
 | `insecure-randomness` | Weak randomness exploitation |
 | `token-manipulation` | Token tampering and manipulation |
-| `orm-leak` | ORM data leak patterns |
+| `orm-leak` | ORM injection/leak (Sequelize, Django, Prisma, ActiveRecord) |
 | `cross-user-response-diff` | Cross-user response differential analysis |
 | `open-redirect` | Open redirect exploitation |
 
