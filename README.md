@@ -9,9 +9,9 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 | Metric | Value |
 |---|---|
 | Total Skills | 164 |
-| Total Lines | 25,492 |
+| Total Lines | 25,616 |
 | Vulnerability Classes | 100+ |
-| Methodology Sources Validated Against | 8 |
+| Methodology Sources Validated Against | 9 |
 
 ## Skill Categories
 
