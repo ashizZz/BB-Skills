@@ -1,6 +1,6 @@
 # BB-Skills — Bug Bounty & Security Testing Skill Library
 
-**154 structured security testing skills** for AI-assisted penetration testing and bug bounty hunting.
+**164 structured security testing skills** for AI-assisted penetration testing and bug bounty hunting.
 
 Each skill is a self-contained `SKILL.md` file with methodology, payloads, detection patterns, bypass techniques, severity classification, and real-world disclosed report citations.
 
@@ -8,10 +8,10 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 
 | Metric | Value |
 |---|---|
-| Total Skills | 154 |
-| Total Lines | 23,797 |
-| Vulnerability Classes | 90+ |
-| Methodology Sources Validated Against | 6 |
+| Total Skills | 164 |
+| Total Lines | 25,492 |
+| Vulnerability Classes | 100+ |
+| Methodology Sources Validated Against | 8 |
 
 ## Skill Categories
 
@@ -36,6 +36,9 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 | `http-parameter-pollution` | HTTP Parameter Pollution |
 | `type-juggling` | PHP/JS Type Juggling |
 | `waf-bypass` | WAF/filter evasion (encoding chains, vendor-specific bypasses) |
+| `unicode-injection` | Unicode normalization attacks for auth/filter bypass |
+| `latex-injection` | LaTeX/Ghostscript injection (RCE via document rendering) |
+| `soap-wsdl` | SOAP/WSDL exploitation (XXE, SQLi, SOAPAction abuse) |
 
 ### Authentication & Session
 | Skill | Description |
@@ -82,6 +85,10 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 | `browser-controls` | Browser security control testing |
 | `client-side-path-traversal` | Client-side path traversal |
 | `tabnabbing` | Reverse tabnabbing |
+| `dangling-markup` | Dangling markup / scriptless HTML injection (data exfil without JS) |
+| `csti` | Client-Side Template Injection (AngularJS/Vue) |
+| `content-spoofing` | Content spoofing / text injection for phishing |
+| `xssi` | Cross-Site Script Inclusion (data theft via script tag) |
 | `xs-leak` | Cross-site leak attacks |
 
 ### API Security
@@ -98,6 +105,8 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 | `graphql` | GraphQL-specific attacks |
 | `shadow-api-discovery` | Shadow/zombie API discovery |
 | `websocket-security` | WebSocket security testing |
+| `grpc-pentest` | gRPC/gRPC-Web pentesting (reflection, protobuf, auth bypass) |
+| `hop-by-hop-header-abuse` | Hop-by-hop header abuse for proxy/cache manipulation |
 
 ### Business Logic & Fintech
 | Skill | Description |
@@ -149,6 +158,7 @@ Each skill is a self-contained `SKILL.md` file with methodology, payloads, detec
 | `security-misconfiguration` | Server/service misconfiguration |
 | `response-header-security` | Security header analysis |
 | `cloud-bucket-enum` | Cloud storage bucket enumeration |
+| `firebase-misconfig` | Firebase/Realtime DB misconfiguration (exposed databases) |
 
 ### Advanced & Specialized
 | Skill | Description |
